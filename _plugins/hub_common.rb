@@ -183,11 +183,12 @@ module WooaHub
       list = list.sort_by { |i| i[:name].to_s }
       with_phone = list.count { |i| !i[:phone].to_s.empty? }
       names = list.first(3).map { |i| i[:name] }.join(', ')
-      lead ="#{sido} #{city}에서 확인되는 #{cat}: #{list.size}곳. #{names} 등이 있습니다."
+      label = @conf[:combo_label] ? @conf[:combo_label].call(cat) : cat
+      lead ="#{sido} #{city}에서 확인되는 #{label}: #{list.size}곳. #{names} 등이 있습니다."
       lead += " 전화번호가 공개된 곳은 #{with_phone}곳입니다." if with_phone.positive?
 
       body = +breadcrumb(sido, sido_slug, [city, city_url(sido_slug, city)], [cat, nil])
-      body << header("#{city} #{cat}", "#{sido} · 총 #{list.size}곳")
+      body << header("#{city} #{label}", "#{sido} · 총 #{list.size}곳")
       body << %(<p class="hub-lead">#{WooaHub.h(lead)}</p>)
       body << WooaHub::AD
       body << @conf[:stats].call(list)
@@ -197,7 +198,7 @@ module WooaHub
 
       near = nearby(cat, sido, city, list)
       unless near.empty?
-        body << %(<div class="hub-section"><h2>#{WooaHub.h(city)}에서 가까운 다른 지역 #{WooaHub.h(cat)}</h2><div class="hub-grid">)
+        body << %(<div class="hub-section"><h2>#{WooaHub.h(city)}에서 가까운 다른 지역 #{WooaHub.h(label)}</h2><div class="hub-grid">)
         near.each do |d, i|
           item = i.merge(extra: "#{city} 중심에서 직선 약 #{d < 10 ? d.round(1) : d.round}km")
           body << WooaHub.card(item, with_city: true)
@@ -212,7 +213,7 @@ module WooaHub
         [other, n, combo_url(sido_slug, other, cat_slug)] if n >= MIN_COMBO
       end
       unless links.empty?
-        body << %(<div class="hub-section"><h2>#{WooaHub.h(sido)} 다른 시군구 #{WooaHub.h(cat)}</h2>)
+        body << %(<div class="hub-section"><h2>#{WooaHub.h(sido)} 다른 시군구 #{WooaHub.h(label)}</h2>)
         body << WooaHub.chips(links.sort_by { |_, n, _| -n })
         body << '</div>'
       end
@@ -220,8 +221,8 @@ module WooaHub
       body << source_note
 
       dir = combo_url(sido_slug, city, cat_slug)[1..-2]
-      title = "#{city} #{cat} #{list.size}곳 - 위치·연락처 (#{sido})"
-      desc = "#{sido} #{city} #{cat} #{list.size}곳의 주소와 연락처. #{names}."[0, 155]
+      title = "#{city} #{label} #{list.size}곳 - 위치·연락처 (#{sido})"
+      desc = "#{sido} #{city} #{label} #{list.size}곳의 주소와 연락처. #{names}."[0, 155]
       @site.pages << Page.new(@site, dir, title, desc, body)
     end
 
