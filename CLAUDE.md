@@ -30,3 +30,6 @@ https://www.data.go.kr/download/standard.json?publicDataPk=15013117&colNmList=OP
 - Jekyll (`_plugins/sports_generator.rb`가 facility/region/type 페이지 대량 생성)
 - 데이터: `_data/facilities.json` (9,338개 시설, 36개 종목)
 - 광고: Google AdSense, GA: G-9ZGENFSXWC
+
+## 시군구 목록 페이지 (2026-12-08)
+- `_plugins/hub_common.rb`(우아낚시·우아복지와 같은 파일) + `_plugins/hub_site.rb` + `_layouts/hub.html`: `/region/{시도}/{시군구}/` 와 `/region/{시도}/{시군구}/{종목}/`(3곳 이상) 생성. 세종·시군구가 아닌 값은 제외.
